@@ -1,19 +1,17 @@
-# Populate by files
-
-Parameters:
+# Configuration
 
 - `consul.files.root-path`: path to root directory (**Required**)
 - `consul.files.target`: subdirectory used to override root configurations (**Required**)
 - `consul.files.format`: (YAML | JSON | PROPERTIES) Supported format of the files (**Required**)
 
-## Directories structure
+# Directories structure
 
 You need to have:
 
 - all base configurations in the root of the configurations directory
 - 1 subdirectory by environment, with **only** the configurations to override with environment related values (usually url, table name, ... all those values that change between environments)
 
-### Example:
+## Example
 
 Given we have a very classic platform with
 
@@ -54,7 +52,7 @@ you will have this structure:
     └── users-services.yaml
 ```
 
-### Note:
+### Note
 
 You will need to define the `postgres`, `rabbitmq` and `couchbase` as environment (Micronaut) or profile (Spring)
 
@@ -70,9 +68,9 @@ public class MyApplication {
 }
 ```
 
-## Usage
+# Usage
 
-### with Command Line
+## with Command Line
 
 ```shell
 java -jar {path_to_archive}/consul-populate-1.0.0 \
@@ -86,7 +84,7 @@ java -jar {path_to_archive}/consul-populate-1.0.0 \
     --consul.files.root-path={path_to_configuration}
 ```
 
-### with Docker Compose
+## with Docker Compose
 
 ```yaml
 services:
@@ -112,7 +110,7 @@ services:
       - {path_to_configuration}:/configurations:ro
 ```
 
-### with Kubernetes Job
+## with Kubernetes Job
 ```yaml
 # FIXME not tested yet
 apiVersion: batch/v1

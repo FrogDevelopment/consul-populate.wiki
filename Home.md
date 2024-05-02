@@ -1,11 +1,10 @@
-# Welcome to the consul-populate wiki!
+# Description
 
 Alternative to [git2consul](https://github.com/breser/git2consul) which is not maintained anymore.
 
 Concept: give a tool to easily push content in Consul KV to be used as distributed configurations
 
-
-## Global Configuration
+# Global Configurations
 
 - `consul.host`: Consul host. Defaults to *localhost* (**Required**)
 - `consul.port`: Consul port. Defaults to *8500* (**Required**)
@@ -17,3 +16,19 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 - `consul.type`: (FILES | GIT) Type of data used to be export into Consul (**Required**)
 - `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (**Required**)
 - `consul.kv.version`: Version of the configuration. When present, will be used in the KV path (Optional)
+
+# About the KV name
+
+If you need to use environment (Micronaut) or profile (Spring), you will have to name your KV according to the
+format: `{key},{environment}` like explained in the following table
+
+| Key path                       | Description                                                              |
+|--------------------------------|--------------------------------------------------------------------------|
+| /config/application            | Configuration shared by all applications                                 |
+| /config/application,XXX        | Configuration shared by all applications for the XXX Environment/Profile |
+| /config/[APPLICATION_NAME]     | Application-specific configuration, example /config/hello-world          |
+| /config/[APPLICATION_NAME],XXX | Application-specific configuration for the XXX Environment/Profile       |
+
+For more details,
+read [Micronaut#HashiCorp Consul Support - Storing Configuration as Key/Value Pairs](https://docs.micronaut.io/latest/guide/#distributedConfigurationConsul)
+

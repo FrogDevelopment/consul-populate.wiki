@@ -78,7 +78,6 @@ java -jar {path_to_archive}/consul-populate-1.0.0 \
     --consul.port=8500 \
     --consul.kv.prefix=frog \
     --consul.kv.version=1.2.3 \
-    --consul.type=FILES \
     --consul.files.format=YAML \
     --consul.files.target=dev \
     --consul.files.root-path={path_to_configuration}
@@ -102,7 +101,6 @@ services:
       CONSUL_PORT: 8500
       CONSUL_KV_PREFIX: frog
       CONSUL_KV_VERSION: 1.2.3
-      CONSUL_TYPE: FILES
       CONSUL_FILES_FORMAT: YAML
       CONSUL_FILES_TARGET: dev
       CONSUL_FILES_ROOT_PATH: /configurations
@@ -129,7 +127,6 @@ spec:
             - "consul.port=8500"
             - "consul.kv.prefix=frog"
             - "consul.kv.version=1.2.3"
-            - "consul.type=FILES"
             - "consul.files.format=YAML"
             - "consul.files.target=dev"
             - "consul.files.root-path=/configurations"

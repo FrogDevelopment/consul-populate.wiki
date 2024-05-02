@@ -8,11 +8,10 @@ Parameters:
 
 ## Directories structure
 
-you will need to have:
+You need to have:
 
-- all bases configurations in the root of the configurations directory
-- 1 subdirectory by environment, with **only** the configurations to override wit environment related values (usually
-  url, credentials, ...)
+- all base configurations in the root of the configurations directory
+- 1 subdirectory by environment, with **only** the configurations to override with environment related values (usually url, table name, ... all those values that change between environments)
 
 ### Example:
 
@@ -24,7 +23,7 @@ Given we have a very classic platform with
 
 you will have this structure:
 
-```shell
+```
 .
 └── path_to_configuration
     ├── dev
@@ -71,7 +70,7 @@ public class MyApplication {
 }
 ```
 
-## Examples
+## Usage
 
 ### with Command Line
 
@@ -84,10 +83,10 @@ java -jar {path_to_archive}/consul-populate-1.0.0 \
     --consul.type=FILES \
     --consul.files.format=YAML \
     --consul.files.target=dev \
-    --consul.files.root-path={path_to_resources_files}
+    --consul.files.root-path={path_to_configuration}
 ```
 
-### with Docker-compose
+### with Docker Compose
 
 ```yaml
 services:
@@ -110,17 +109,12 @@ services:
       CONSUL_FILES_TARGET: dev
       CONSUL_FILES_ROOT_PATH: /configurations
     volumes:
-      - {path_to_resources_files}:/configurations:ro
+      - {path_to_configuration}:/configurations:ro
 ```
 
-with `{path_to_resources_files}` the directory where the configurations files are.
-
-Each time you run the consul-populate service, it will fetch the data from `{path_to_resources_files}` and insert it
-into the consul instance KV
-
 ### with Kubernetes Job
-**FIXME to test**
 ```yaml
+# FIXME not tested yet
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -131,7 +125,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: consul-populate
-          image: frogdevelopment/consul-populate:1.0.0-SNAPSHOT
+          image: frogdevelopment/consul-populate:1.0.0
           args:
             - "consul.host=consul-svc"
             - "consul.port=8500"

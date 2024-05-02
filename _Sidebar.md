@@ -1,0 +1,6 @@
+* [Home](./Home.md)
+  * [Global Configuration](./global-configuration.md)
+* [Populate by files](./files.md)
+  * [Example CLI](files-example-cli.md)
+  * [Example Docker-Compose](./files-example-docker-compose.md)
+* [Populate by Git](./git.md)

@@ -69,11 +69,12 @@ public class MyApplication {
 ```
 
 # Usage
+**Note**: current `{version}` is `1.0.0-SNAPSHOT`
 
 ## with Command Line
 
 ```shell
-java -jar {path_to_archive}/consul-populate-1.0.0 \
+java -jar {path_to_archive}/consul-populate-{version} \
     --consul.host=localhost \
     --consul.port=8500 \
     --consul.kv.prefix=frog \
@@ -87,15 +88,8 @@ java -jar {path_to_archive}/consul-populate-1.0.0 \
 
 ```yaml
 services:
-
-  consul:
-    image: hashicorp/consul:1.18.1
-    hostname: consul
-    ports:
-      - "8500:8500"
-
   consul-populate:
-    image: frogdevelopment/consul-populate:1.0.0
+    image: frogdevelopment/consul-populate:{version}
     environment:
       CONSUL_HOST: consul
       CONSUL_PORT: 8500
@@ -107,10 +101,10 @@ services:
     volumes:
       - {path_to_configuration}:/configurations:ro
 ```
+See full docker-compose file in [consul-populate/consul-populate-cli/docker-compose.yaml](https://github.com/FrogDevelopment/consul-populate/blob/develop/consul-populate-cli/docker-compose.yaml)
 
 ## with Kubernetes Job
 ```yaml
-# FIXME not tested yet
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -121,15 +115,15 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: consul-populate
-          image: frogdevelopment/consul-populate:1.0.0
+          image: frogdevelopment/consul-populate:{version}
           args:
-            - "consul.host=consul-svc"
-            - "consul.port=8500"
-            - "consul.kv.prefix=frog"
-            - "consul.kv.version=1.2.3"
-            - "consul.files.format=YAML"
-            - "consul.files.target=dev"
-            - "consul.files.root-path=/configurations"
+            - "--consul.host=consul-svc"
+            - "--consul.port=8500"
+            - "--consul.kv.prefix=frog"
+            - "--consul.kv.version=1.2.3"
+            - "--consul.files.format=YAML"
+            - "--consul.files.target=dev"
+            - "--consul.files.root-path=/configurations"
           imagePullPolicy: Always
           volumeMounts:
           - mountPath: /configurations
@@ -138,7 +132,8 @@ spec:
       volumes:
         - name: configurations
           persistentVolumeClaim:
-            claimName: configurationsPVC
+            claimName: configurations-pvc
             readOnly: true
   backoffLimit: 3
 ```
+See full manifest file in [consul-populate/consul-populate-cli/minikube-manifest.yaml](https://github.com/FrogDevelopment/consul-populate/blob/develop/consul-populate-cli/minikube-manifest.yaml)

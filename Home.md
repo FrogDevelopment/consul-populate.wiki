@@ -16,6 +16,14 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 - `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (**Required**)
 - `consul.kv.version`: Version of the configuration. When present, will be used in the KV path (Optional)
 
+## When running the CLI jar
+
+1. All arguments have to be passed in the format `--{property}`
+2. All properties but sensitive are logged in INFO at start of execution  
+3. There is an additional argument `--dry-run` that will not run the import
+
+so point 2 & 3 can be used to debug 
+
 # About the KV name
 
 If you need to use environment (Micronaut) or profile (Spring), you will have to name your KV according to the

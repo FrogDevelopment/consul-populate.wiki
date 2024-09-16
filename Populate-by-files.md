@@ -77,7 +77,7 @@ public class MyApplication {
 java -jar {path_to_archive}/consul-populate-{version} \
     --consul.host=localhost \
     --consul.port=8500 \
-    --consul.kv.prefix=frog \
+    --consul.kv.prefix=config/frog/my_app \
     --consul.kv.version=1.2.3 \
     --consul.files.format=YAML \
     --consul.files.target=dev \
@@ -93,7 +93,7 @@ services:
     environment:
       CONSUL_HOST: consul
       CONSUL_PORT: 8500
-      CONSUL_KV_PREFIX: frog
+      CONSUL_KV_PREFIX: config/frog/my_app
       CONSUL_KV_VERSION: 1.2.3
       CONSUL_FILES_FORMAT: YAML
       CONSUL_FILES_TARGET: dev

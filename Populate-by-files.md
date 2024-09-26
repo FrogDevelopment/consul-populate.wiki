@@ -69,12 +69,14 @@ public class MyApplication {
 ```
 
 # Usage
-**Note**: current `{version}` is `1.0.0-SNAPSHOT`
+**Note**: current `{version}` is `1.0.1`
+- [consul-populate jar](https://mvnrepository.com/artifact/com.frog-development.consul-populate/consul-populate-cli)
+- [consul-populate image](https://hub.docker.com/r/frogdevelopment/consul-populate/tags)
 
 ## with Command Line
 
 ```shell
-java -jar {path_to_archive}/consul-populate-{version} \
+java -jar {path_to_archive}/consul-populate-cli-{version}.jar \
     --consul.host=localhost \
     --consul.port=8500 \
     --consul.kv.prefix=config/frog/my_app \
@@ -136,4 +138,4 @@ spec:
             readOnly: true
   backoffLimit: 3
 ```
-See full manifest file in [consul-populate/consul-populate-cli/minikube-manifest.yaml](https://github.com/FrogDevelopment/consul-populate/blob/develop/consul-populate-cli/minikube-manifest.yaml)
+See full manifest file in [consul-populate/consul-populate-cli/minikube-manifest.yaml](https://github.com/FrogDevelopment/consul-populate/blob/main/consul-populate-cli/minikube-manifest.yaml)

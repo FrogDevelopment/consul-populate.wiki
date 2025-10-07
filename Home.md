@@ -6,8 +6,9 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 
 # Global Configurations
 
-- `consul.host`: Consul host. Defaults to *localhost* (**Required**)
-- `consul.port`: Consul port. Defaults to *8500* (**Required**)
+- `consul.uri`: Consul URI. (Will be taken over `host` and `port`)
+- `consul.host`: Consul host. Defaults to *localhost* (**Required** if `uri` not set)
+- `consul.port`: Consul port. Defaults to *8500* (**Required** if `uri` not set)
 - `consul.secured`: Set whether Consul is secured. Defaults to *false* (Optional)
 - `consul.acl-token`: ACL token needed to read and write in KV path. When present, will be added to requests
   using `?token` query parameter (Optional)

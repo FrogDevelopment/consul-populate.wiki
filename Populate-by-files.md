@@ -69,7 +69,7 @@ public class MyApplication {
 ```
 
 # Usage
-**Note**: current `{version}` is `1.2.2`
+**Note**: current `{version}` is `1.2.5`
 - [consul-populate jar](https://mvnrepository.com/artifact/com.frog-development.consul-populate/consul-populate-cli)
 - [consul-populate image](https://hub.docker.com/r/frogdevelopment/consul-populate/tags)
 

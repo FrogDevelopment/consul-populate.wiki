@@ -69,9 +69,13 @@ public class MyApplication {
 ```
 
 # Usage
-**Note**: current `{version}` is `1.2.5`
-- [consul-populate jar](https://mvnrepository.com/artifact/com.frog-development.consul-populate/consul-populate-cli)
-- [consul-populate image](https://hub.docker.com/r/frogdevelopment/consul-populate/tags)
+
+**Artifacts:**
+
+- [consul-populate-cli jar](https://mvnrepository.com/artifact/com.frog-development.consul-populate/consul-populate-cli)
+- [consul-populate Docker image](https://hub.docker.com/r/frogdevelopment/consul-populate/tags)
+
+Replace `{version}` in the examples below with the desired version from the links above.
 
 ## with Command Line
 
@@ -103,7 +107,7 @@ services:
     volumes:
       - {path_to_configuration}:/configurations:ro
 ```
-See full docker-compose file in [consul-populate/consul-populate-cli/docker-compose.yaml](https://github.com/FrogDevelopment/consul-populate/blob/develop/consul-populate-cli/docker-compose.yaml)
+See full docker-compose file in [consul-populate/consul-populate-cli/docker-compose.yaml](https://github.com/FrogDevelopment/consul-populate/blob/main/consul-populate-cli/docker-compose.yaml)
 
 ## with Kubernetes Job
 ```yaml

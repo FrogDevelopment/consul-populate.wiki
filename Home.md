@@ -2,7 +2,22 @@
 
 Alternative to [git2consul](https://github.com/breser/git2consul) which is not maintained anymore.
 
-Concept: give a tool to easily push content in Consul KV to be used as distributed configurations
+Concept: give a tool to easily push content in Consul KV to be used as distributed configurations.
+
+## Features
+
+- Easy to configure
+- Rapid execution
+- Atomic transactions for data consistency (all-or-nothing updates)
+- Multiple import sources: local files or git repository
+- Server mode with polling and webhook support for continuous synchronization
+
+## Import Methods
+
+| Method                                 | Description                  | Use Case                             |
+|----------------------------------------|------------------------------|--------------------------------------|
+| [Populate by files](Populate-by-files) | Import from local filesystem | CI/CD pipelines, one-shot updates    |
+| [Populate by git](Populate-by-git)     | Import from git repository   | Server mode with auto-sync, webhooks |
 
 # Global Configurations
 
@@ -20,10 +35,10 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 ## When running the CLI jar
 
 1. All arguments have to be passed in the format `--{property}`
-2. All properties but sensitive are logged in INFO at start of execution  
+2. All properties but sensitive are logged in INFO at start of execution
 3. There is an additional argument `--dry-run` that will not run the import
 
-so point 2 & 3 can be used to debug 
+so point 2 & 3 can be used to debug
 
 # About the KV name
 
@@ -39,4 +54,3 @@ format: `{key},{environment}` like explained in the following table
 
 For more details,
 read [Micronaut#HashiCorp Consul Support - Storing Configuration as Key/Value Pairs](https://docs.micronaut.io/latest/guide/#distributedConfigurationConsul)
-

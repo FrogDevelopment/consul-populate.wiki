@@ -1,4 +1,6 @@
-# Configuration - WIP
+# Configuration
+
+_Available since version 1.3.0_
 
 ## Repository Settings
 
@@ -33,8 +35,8 @@ See [Populate by files](Populate-by-files) for directory structure details.
 
 Polling allows the server to periodically check for repository changes and automatically update Consul.
 
-- `consul.git.polling.enabled`: Whether to enable polling. Defaults to *false* (Optional)
-- `consul.git.polling.delay`: Delay between polling attempts. Defaults to *5m* (Optional)
+- `consul.git.poll-enabled`: Whether to enable polling. Defaults to *false* (Optional)
+- `consul.git.poll-interval`: Interval between polling attempts. Defaults to *5m* (Optional)
 
 ## Webhook
 
@@ -124,8 +126,8 @@ services:
       CONSUL_GIT_FILES_FORMAT: YAML
       CONSUL_GIT_FILES_TARGET: dev
       CONSUL_GIT_FILES_ROOT_PATH: configurations
-      CONSUL_GIT_POLLING_ENABLED: true
-      CONSUL_GIT_POLLING_DELAY: 5m
+      CONSUL_GIT_POLL_ENABLED: true
+      CONSUL_GIT_POLL_INTERVAL: 5m
 ```
 
 ## Server Mode with GitHub Webhook

@@ -90,6 +90,22 @@ java -jar {path_to_archive}/consul-populate-cli-{version}.jar \
     --consul.files.root-path={path_to_configuration}
 ```
 
+### Validate without writing
+
+Add `--dry-run` to check a configuration directory, for instance in a pull request pipeline. Nothing is written to
+Consul, but everything else runs: Consul must be reachable and the files are read and parsed. The planned operations
+are logged:
+
+```
+Dry run, nothing is written to Consul: 3 key(s) to set, 1 key(s) to delete, in 1 transaction(s)
+  SET    config/frog/my_app/1.2.3/application
+  SET    config/frog/my_app/1.2.3/application,postgres
+  SET    config/frog/my_app/1.2.3/orders-services
+  DELETE config/frog/my_app/1.2.3/users-services
+```
+
+The command exits with a non-zero code when something is wrong (see the exit codes in [Home](Home)).
+
 ## with Docker Compose
 
 ```yaml

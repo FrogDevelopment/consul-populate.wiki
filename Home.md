@@ -8,7 +8,9 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 
 - Easy to configure
 - Rapid execution
-- Atomic transactions for data consistency (all-or-nothing updates)
+- Atomic transactions for data consistency (all-or-nothing updates). Consul limits a transaction to 64 operations, so
+  a larger import is split in several transactions: each one is atomic, and the import stops at the first one that
+  fails
 - Multiple import sources: local files or git repository
 - Server mode with polling and webhook support for continuous synchronization
 
@@ -25,20 +27,36 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 - `consul.host`: Consul host. Defaults to *localhost* (**Required** if `uri` not set)
 - `consul.port`: Consul port. Defaults to *8500* (**Required** if `uri` not set)
 - `consul.secured`: Set whether Consul is secured. Defaults to *false* (Optional)
-- `consul.acl-token`: ACL token needed to read and write in KV path. When present, will be added to requests
-  using `?token` query parameter (Optional)
+- `consul.acl-token`: ACL token needed to read and write in KV path. When present, will be sent in the
+  `X-Consul-Token` header of the requests (Optional)
 - `consul.dc`: Consul datacenter name. When present, will be added to requests using `?dc` query parameter (Optional)
-- `consul.timeout`: Amount of time (in milliseconds) for requests (Optional)
+- `consul.timeout`: Amount of time (in milliseconds) for requests. Defaults to *30000*; `0` disables the timeout
+  (Optional). _Before 1.4.0 there was no timeout, so a Consul that stopped answering made the import hang_
 - `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (**Required**)
 - `consul.kv.version`: Version of the configuration. When present, will be used in the KV path (Optional)
 
 ## When running the CLI jar
 
-1. All arguments have to be passed in the format `--{property}`
+1. All arguments have to be passed in the format `--{property}` (for instance `--consul.acl-token`). Every property
+   listed above can be passed this way; `--consul.uri` and `--consul.secured` are accepted since 1.4.0, and an unknown
+   argument is rejected
 2. All properties but sensitive are logged in INFO at start of execution
-3. There is an additional argument `--dry-run` that will not run the import
+3. There is an additional argument `--dry-run` that validates the import without writing anything: Consul must be
+   reachable, the files are read and parsed, the keys already in Consul are listed, and the resulting `SET` and
+   `DELETE` operations are logged. A wrong path, an invalid file or an unreachable Consul makes it fail, so it can be
+   used as a validation step in a pipeline. _Before 1.4.0 it returned without checking anything_
 
 so point 2 & 3 can be used to debug
+
+### Exit codes
+
+| Code | Meaning                                                                                         |
+|------|-------------------------------------------------------------------------------------------------|
+| 0    | The import succeeded (or the dry run found nothing wrong)                                       |
+| 1    | The import failed: Consul unreachable or refusing access, missing directory, invalid file, ...  |
+| 2    | Invalid command line, for example an unknown argument                                           |
+
+A pipeline step fails on any non-zero code.
 
 # About the KV name
 

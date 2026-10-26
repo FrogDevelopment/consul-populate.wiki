@@ -12,7 +12,10 @@ _Available since version 1.3.0_
 
 ## Authentication
 
-Use **one** of the following authentication methods:
+A public repository needs none: leave all of the following unset and it is cloned anonymously (since 1.4.0, earlier
+versions failed at startup with a `NullPointerException`).
+
+For a private repository, use **one** of the following authentication methods:
 
 ### Token Authentication (Recommended)
 
@@ -38,13 +41,25 @@ Polling allows the server to periodically check for repository changes and autom
 - `consul.git.poll-enabled`: Whether to enable polling. Defaults to *false* (Optional)
 - `consul.git.poll-interval`: Interval between polling attempts. Defaults to *5m* (Optional)
 
+Polling is optional: a webhook or a call to `/git/force-pull` updates Consul whether or not polling is enabled. _Before
+1.4.0 they only updated the local clone unless polling was enabled, and Consul stayed out of date until the next
+restart._
+
 ## Webhook
 
 Webhooks allow git providers to notify the server when changes are pushed, triggering an immediate update.
 
 - `consul.git.webhook.type`: Git provider type (GITHUB | BITBUCKET | CUSTOM). Defaults to *GITHUB* (**Required** if
   using webhooks)
-- `consul.git.webhook.secret`: Secret key for webhook signature verification (Optional but recommended)
+- `consul.git.webhook.secret`: Secret key used to verify the signature of incoming webhooks (**Required** if using
+  webhooks, unless `allow-unsigned` is set)
+- `consul.git.webhook.allow-unsigned`: Accept webhooks without verifying their signature when no secret is configured.
+  Defaults to *false*. Anyone who can reach the endpoint can then trigger a pull, so only use it on a trusted network
+  (Optional)
+
+Since 1.4.0 the server **refuses to start** when a webhook is configured without a secret (a blank value, for instance
+from `${WEBHOOK_SECRET:}`, counts as missing) and `allow-unsigned` is not `true`. Earlier versions silently accepted
+unsigned webhooks.
 
 ### Supported Providers
 
@@ -107,6 +122,34 @@ The server exposes management endpoints under `/git`:
 | `/git/webhook`     | POST   | Receive webhook events from git provider |
 | `/git/toggle-poll` | POST   | Toggle polling on/off                    |
 | `/git`             | GET    | Get current git status and summary       |
+
+## How an update is applied
+
+A pull is triggered by the polling schedule, a webhook or `/git/force-pull`. All of them behave the same way:
+
+1. the remote is fetched and the local clone is reset (`git reset --hard`) to the configured branch of the remote, so
+   a force-push or a rewritten history is followed cleanly and local changes in the clone are discarded;
+2. if the checked-out commit is not the one last sent to Consul, Consul is populated;
+3. pulls and populations run one at a time, so two triggers arriving together are never interleaved.
+
+A population that failed (Consul down, an invalid file) is retried by the next pull, even if nothing changed in the
+repository. The outcome of the last pull is shown by `GET /git`. A failure at startup is logged and does not prevent
+polling from starting.
+
+### Response codes
+
+| Endpoint           | Code | Meaning                                                                          |
+|--------------------|------|----------------------------------------------------------------------------------|
+| `/git/force-pull`  | 200  | The pull succeeded                                                               |
+| `/git/force-pull`  | 500  | The pull or the population failed (see the logs)                                 |
+| `/git/webhook`     | 202  | The event was accepted and the pull succeeded                                    |
+| `/git/webhook`     | 500  | The pull or the population failed: the provider flags the delivery as failed     |
+| `/git/webhook`     | 401  | The signature is missing or invalid                                              |
+| `/git/webhook`     | 400  | The body is missing or is not valid JSON                                         |
+| `/git/webhook`     | 304  | The event or the branch is ignored, or no webhook is configured                  |
+| `/git/webhook`     | 501  | No payload handler for the configured webhook type                               |
+
+_Before 1.4.0, `/git/force-pull` and `/git/webhook` answered 200 and 202 even when the pull had failed._
 
 # Usage
 

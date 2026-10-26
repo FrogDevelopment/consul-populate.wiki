@@ -7,8 +7,10 @@ _Available since version 1.3.0_
 - `consul.git.uri`: Git repository URI (e.g., `https://github.com/user/repo.git`) (**Required**)
 - `consul.git.branch`: Branch to clone and track. Defaults to *main* (Optional)
 - `consul.git.local-path`: Local directory path where the repository will be cloned. Defaults to */tmp* (Optional)
-- `consul.git.ssl-verify`: Whether to verify SSL certificates. Defaults to *true*. Set to *false* for self-signed
-  certificates (Optional)
+- `consul.git.ssl-verify`: Whether to verify the TLS certificate of the git server. Defaults to *true*. Set to *false*
+  for a server with a self-signed certificate (Optional). The connection can then be intercepted, so prefer adding
+  the certificate to the JVM trust store; a warning is logged at startup when the check is off. _Before 1.4.0 this
+  property was read by nothing, so setting it had no effect_
 
 ## Authentication
 

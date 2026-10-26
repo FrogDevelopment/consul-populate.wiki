@@ -49,8 +49,9 @@ restart._
 
 Webhooks allow git providers to notify the server when changes are pushed, triggering an immediate update.
 
-- `consul.git.webhook.type`: Git provider type (GITHUB | BITBUCKET | CUSTOM). Defaults to *GITHUB* (**Required** if
-  using webhooks)
+- `consul.git.webhook.type`: Git provider type (GITHUB | BITBUCKET | CUSTOM), in upper or lower case. Defaults to
+  *GITHUB* (Optional; set it for `BITBUCKET` or `CUSTOM`). _Before 1.4.0 the default was not applied: with only a
+  secret set there was no handler and every webhook got a 501_
 - `consul.git.webhook.secret`: Secret key used to verify the signature of incoming webhooks (**Required** if using
   webhooks, unless `allow-unsigned` is set)
 - `consul.git.webhook.allow-unsigned`: Accept webhooks without verifying their signature when no secret is configured.
@@ -68,6 +69,9 @@ unsigned webhooks.
 | GitHub    | `GITHUB`    | X-GitHub-Event | X-Hub-Signature-256 |
 | Bitbucket | `BITBUCKET` | X-Event-Key    | X-Hub-Signature     |
 | Custom    | `CUSTOM`    | User-defined   | User-defined        |
+
+A Bitbucket push can update several branches at once. The server pulls when the tracked branch is one of them (before
+1.4.0 only the first branch of the push was looked at, so a push to `feature` and `main` could be missed).
 
 ### Custom Webhook Handler
 
@@ -105,6 +109,10 @@ public class GitLabWebhookPayloadHandler implements WebhookPayloadHandler {
     }
 }
 ```
+
+If a push of your provider can carry several branches, also override `Set<String> extractBranchNames(JsonNode payload)`
+(since 1.4.0). Its default wraps `extractBranchName`, so existing handlers keep working. The server pulls when the
+tracked branch is among the returned names.
 
 If `type=CUSTOM` is configured but no handler bean is provided, the webhook endpoint returns **501 Not Implemented**.
 

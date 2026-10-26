@@ -34,6 +34,10 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
   (Optional). _Before 1.4.0 there was no timeout, so a Consul that stopped answering made the import hang_
 - `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (**Required**)
 - `consul.kv.version`: Version of the configuration. When present, will be used in the KV path (Optional)
+- `consul.kv.prune`: Whether to delete the keys under the KV path that are not in the imported data. Defaults to
+  *true*; set it to *false* when other writers share the same prefix and only the imported keys must be touched
+  (Optional). A run that deletes keys logs a warning with their number, and `--dry-run` lists them first. _Available
+  since 1.4.0 (deleting was the only behaviour before)_
 
 ## When running the CLI jar
 

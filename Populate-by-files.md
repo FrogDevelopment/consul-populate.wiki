@@ -4,6 +4,22 @@
 - `consul.files.target`: subdirectory used to override root configurations (**Required**)
 - `consul.files.format`: (YAML | JSON | PROPERTIES) Supported format of the files (**Required**)
 
+# Rules for the files
+
+- A YAML or JSON file must be a mapping (an object) at its top level. Otherwise the import fails and names the file; so
+  does a syntax error.
+- An empty file is skipped with a warning, for every format. If **every** file is empty the import fails, instead of
+  deleting everything under the KV path.
+- The extension is not part of the key: `application.yaml` and `application.yml` in the same directory both give
+  `application`, which fails the import and names both files.
+- Symbolic links are followed, so a Kubernetes ConfigMap or Secret mounted as the configuration directory works. (In
+  [git mode](Populate-by-git) the files must really be inside the repository.)
+- A value is sent to Consul once encoded (base64, a third larger): a single value of more than about 390 000 characters
+  does not fit in a Consul transaction, and fails the import before anything is written. See `consul.kv.max-txn-bytes`.
+
+_Since 1.4.0. Before, a top-level list gave a bare `ClassCastException`, an empty JSON file failed the whole run while
+an empty YAML file was skipped, and two files with the same name apart from the extension silently replaced each other._
+
 # Directories structure
 
 You need to have:

@@ -34,7 +34,9 @@ For a private repository, use **one** of the following authentication methods:
 - `consul.git.files.target`: Subdirectory used to override root configurations (**Required**)
 - `consul.git.files.format`: (YAML | JSON | PROPERTIES) Supported format of the files (**Required**)
 
-See [Populate by files](Populate-by-files) for directory structure details.
+See [Populate by files](Populate-by-files) for directory structure details. A file that is a symbolic link to something
+outside of the cloned repository is ignored with a warning, since anyone who can push could otherwise publish a file of
+the server (links that stay inside the repository are followed). _Since 1.4.0_
 
 ## Polling (Server Mode)
 
@@ -59,6 +61,8 @@ Webhooks allow git providers to notify the server when changes are pushed, trigg
 - `consul.git.webhook.allow-unsigned`: Accept webhooks without verifying their signature when no secret is configured.
   Defaults to *false*. Anyone who can reach the endpoint can then trigger a pull, so only use it on a trusted network
   (Optional)
+- `consul.git.webhook.response-timeout`: How long a webhook request waits for the pull it triggers. Defaults to *8s*
+  (Optional). See [Response codes](#response-codes)
 
 Since 1.4.0 the server **refuses to start** when a webhook is configured without a secret (a blank value, for instance
 from `${WEBHOOK_SECRET:}`, counts as missing) and `allow-unsigned` is not `true`. Earlier versions silently accepted
@@ -120,7 +124,9 @@ If `type=CUSTOM` is configured but no handler bean is provided, the webhook endp
 
 ## Cleanup
 
-- `consul.git.clean-up`: Whether to delete the cloned repository on shutdown. Defaults to *false* (Optional)
+- `consul.git.clean-up`: Whether to delete the cloned repository on shutdown. Defaults to *true* (Optional). The server
+  stops polling and waits for the pull that is running before it deletes. _Before 1.4.0 the default was *false* and
+  every start cloned into a new temporary directory, so each restart left a full clone (and an empty directory) behind_
 
 # Management Endpoints
 
@@ -152,14 +158,21 @@ polling from starting.
 |--------------------|------|----------------------------------------------------------------------------------|
 | `/git/force-pull`  | 200  | The pull succeeded                                                               |
 | `/git/force-pull`  | 500  | The pull or the population failed (see the logs)                                 |
-| `/git/webhook`     | 202  | The event was accepted and the pull succeeded                                    |
+| `/git/webhook`     | 202  | The event was accepted and the pull succeeded, or is still running (see below)   |
 | `/git/webhook`     | 500  | The pull or the population failed: the provider flags the delivery as failed     |
 | `/git/webhook`     | 401  | The signature is missing or invalid                                              |
 | `/git/webhook`     | 400  | The body is missing or is not valid JSON                                         |
-| `/git/webhook`     | 304  | The event or the branch is ignored, or no webhook is configured                  |
+| `/git/webhook`     | 204  | The event (such as GitHub's `ping`) or the branch is ignored on purpose           |
+| `/git/webhook`     | 304  | No webhook is configured                                                         |
 | `/git/webhook`     | 501  | No payload handler for the configured webhook type                               |
 
 _Before 1.4.0, `/git/force-pull` and `/git/webhook` answered 200 and 202 even when the pull had failed._
+
+A webhook request waits at most `consul.git.webhook.response-timeout` for its pull, because git providers give up after
+about ten seconds and flag the delivery as failed. A pull that takes longer carries on and the request is answered
+`202`; its outcome is then shown by `GET /git`. Within the delay a failed pull is answered `500`, so that the provider
+can redeliver. Events that are ignored on purpose used to be answered `304`, which providers also show as failed
+deliveries: since 1.4.0 they get `204`.
 
 # Usage
 

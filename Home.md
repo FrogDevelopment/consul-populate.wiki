@@ -8,9 +8,9 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 
 - Easy to configure
 - Rapid execution
-- Atomic transactions for data consistency (all-or-nothing updates). Consul limits a transaction to 64 operations, so
-  a larger import is split in several transactions: each one is atomic, and the import stops at the first one that
-  fails
+- Atomic transactions for data consistency (all-or-nothing updates). Consul limits a transaction to 64 operations and
+  to a request body of 512 KiB, so a larger import is split in several transactions: each one is atomic, and the import
+  stops at the first one that fails
 - Multiple import sources: local files or git repository
 - Server mode with polling and webhook support for continuous synchronization
 
@@ -38,6 +38,11 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
   *true*; set it to *false* when other writers share the same prefix and only the imported keys must be touched
   (Optional). A run that deletes keys logs a warning with their number, and `--dry-run` lists them first. _Available
   since 1.4.0 (deleting was the only behaviour before)_
+- `consul.kv.max-txn-bytes`: Maximum size, in bytes, of the request body of one Consul transaction. Defaults to
+  *524288* (512 KiB), the `txn_max_req_len` of Consul, above which Consul answers 413 (Optional). Change it only
+  together with the setting of your Consul agents. The size is measured on what is really sent. A single value that
+  does not fit makes the run (and the `--dry-run`) fail before anything is written. _Available since 1.4.0: before, only
+  the number of operations was counted, so a few large values failed in the middle of the import_
 
 ## When running the CLI jar
 
@@ -49,6 +54,9 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
    reachable, the files are read and parsed, the keys already in Consul are listed, and the resulting `SET` and
    `DELETE` operations are logged. A wrong path, an invalid file or an unreachable Consul makes it fail, so it can be
    used as a validation step in a pipeline. _Before 1.4.0 it returned without checking anything_
+
+4. `--help` (or `-h`) lists every option with its default value, and works without any configuration. _Before 1.4.0
+   it ended with a stack trace about a missing bean_
 
 so point 2 & 3 can be used to debug
 

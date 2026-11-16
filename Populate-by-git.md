@@ -30,9 +30,11 @@ For a private repository, use **one** of the following authentication methods:
 
 ## File Import Settings
 
-- `consul.git.files.root-path`: Path within the repository to root directory (**Required**)
-- `consul.git.files.target`: Subdirectory used to override root configurations (**Required**)
-- `consul.git.files.format`: (YAML | JSON | PROPERTIES) Supported format of the files (**Required**)
+- `consul.git.files.root-path`: Path of the configuration directory within the repository. Defaults to the root of the
+  repository (Optional)
+- `consul.git.files.target`: Subdirectory of the root path used to override root configurations. Defaults to the root
+  path itself, which means no override (Optional)
+- `consul.git.files.format`: (YAML | JSON | PROPERTIES) Supported format of the files. Defaults to *YAML* (Optional)
 
 See [Populate by files](Populate-by-files) for directory structure details. A file that is a symbolic link to something
 outside of the cloned repository is ignored with a warning, since anyone who can push could otherwise publish a file of
@@ -154,17 +156,17 @@ polling from starting.
 
 ### Response codes
 
-| Endpoint           | Code | Meaning                                                                          |
-|--------------------|------|----------------------------------------------------------------------------------|
-| `/git/force-pull`  | 200  | The pull succeeded                                                               |
-| `/git/force-pull`  | 500  | The pull or the population failed (see the logs)                                 |
-| `/git/webhook`     | 202  | The event was accepted and the pull succeeded, or is still running (see below)   |
-| `/git/webhook`     | 500  | The pull or the population failed: the provider flags the delivery as failed     |
-| `/git/webhook`     | 401  | The signature is missing or invalid                                              |
-| `/git/webhook`     | 400  | The body is missing or is not valid JSON                                         |
-| `/git/webhook`     | 204  | The event (such as GitHub's `ping`) or the branch is ignored on purpose           |
-| `/git/webhook`     | 304  | No webhook is configured                                                         |
-| `/git/webhook`     | 501  | No payload handler for the configured webhook type                               |
+| Endpoint          | Code | Meaning                                                                        |
+|-------------------|------|--------------------------------------------------------------------------------|
+| `/git/force-pull` | 200  | The pull succeeded                                                             |
+| `/git/force-pull` | 500  | The pull or the population failed (see the logs)                               |
+| `/git/webhook`    | 202  | The event was accepted and the pull succeeded, or is still running (see below) |
+| `/git/webhook`    | 500  | The pull or the population failed: the provider flags the delivery as failed   |
+| `/git/webhook`    | 401  | The signature is missing or invalid                                            |
+| `/git/webhook`    | 400  | The body is missing or is not valid JSON                                       |
+| `/git/webhook`    | 204  | The event (such as GitHub's `ping`) or the branch is ignored on purpose        |
+| `/git/webhook`    | 304  | No webhook is configured                                                       |
+| `/git/webhook`    | 501  | No payload handler for the configured webhook type                             |
 
 _Before 1.4.0, `/git/force-pull` and `/git/webhook` answered 200 and 202 even when the pull had failed._
 
@@ -227,17 +229,17 @@ Configure your GitHub repository webhook to:
 
 ## CLI Mode (One-shot)
 
-For CI/CD pipelines, use the CLI with git configuration:
+The CLI has no git mode: it reads files from a directory, and rejects every `--consul.git.*` option ("Unknown options").
+For a CI/CD pipeline, check the repository out and import its directory with [Populate by files](Populate-by-files), for
+instance:
 
 ```shell
+git clone --depth 1 --branch main https://github.com/myorg/config-repo.git config-repo
 java -jar consul-populate-cli-{version}.jar \
     --consul.host=localhost \
     --consul.port=8500 \
     --consul.kv.prefix=config/frog/my_app \
-    --consul.git.uri=https://github.com/myorg/config-repo.git \
-    --consul.git.token=${GIT_TOKEN} \
-    --consul.git.branch=main \
-    --consul.git.files.format=YAML \
-    --consul.git.files.target=dev \
-    --consul.git.files.root-path=configurations
+    --consul.files.format=YAML \
+    --consul.files.target=dev \
+    --consul.files.root-path=config-repo/configurations
 ```

@@ -9,13 +9,11 @@ _Available since version 2.0.0_
 - `consul.git.local-path`: Local directory path where the repository will be cloned. Defaults to */tmp* (Optional)
 - `consul.git.ssl-verify`: Whether to verify the TLS certificate of the git server. Defaults to *true*. Set to *false*
   for a server with a self-signed certificate (Optional). The connection can then be intercepted, so prefer adding
-  the certificate to the JVM trust store; a warning is logged at startup when the check is off. _Before 2.0.0 this
-  property was read by nothing, so setting it had no effect_
+  the certificate to the JVM trust store; a warning is logged at startup when the check is off.
 
 ## Authentication
 
-A public repository needs none: leave all of the following unset and it is cloned anonymously (since 2.0.0, earlier
-versions failed at startup with a `NullPointerException`).
+A public repository needs none: leave all of the following unset and it is cloned anonymously.
 
 For a private repository, use **one** of the following authentication methods:
 
@@ -38,7 +36,7 @@ For a private repository, use **one** of the following authentication methods:
 
 See [Populate by files](Populate-by-files) for directory structure details. A file that is a symbolic link to something
 outside of the cloned repository is ignored with a warning, since anyone who can push could otherwise publish a file of
-the server (links that stay inside the repository are followed). _Since 2.0.0_
+the server (links that stay inside the repository are followed).
 
 ## Polling (Server Mode)
 
@@ -47,17 +45,14 @@ Polling allows the server to periodically check for repository changes and autom
 - `consul.git.poll-enabled`: Whether to enable polling. Defaults to *false* (Optional)
 - `consul.git.poll-interval`: Interval between polling attempts. Defaults to *5m* (Optional)
 
-Polling is optional: a webhook or a call to `/git/force-pull` updates Consul whether or not polling is enabled. _Before
-2.0.0 they only updated the local clone unless polling was enabled, and Consul stayed out of date until the next
-restart._
+Polling is optional: a webhook or a call to `/git/force-pull` updates Consul whether or not polling is enabled.
 
 ## Webhook
 
 Webhooks allow git providers to notify the server when changes are pushed, triggering an immediate update.
 
 - `consul.git.webhook.type`: Git provider type (GITHUB | BITBUCKET | CUSTOM), in upper or lower case. Defaults to
-  *GITHUB* (Optional; set it for `BITBUCKET` or `CUSTOM`). _Before 2.0.0 the default was not applied: with only a
-  secret set there was no handler and every webhook got a 501_
+  *GITHUB* (Optional; set it for `BITBUCKET` or `CUSTOM`)
 - `consul.git.webhook.secret`: Secret key used to verify the signature of incoming webhooks (**Required** if using
   webhooks, unless `allow-unsigned` is set)
 - `consul.git.webhook.allow-unsigned`: Accept webhooks without verifying their signature when no secret is configured.
@@ -66,9 +61,8 @@ Webhooks allow git providers to notify the server when changes are pushed, trigg
 - `consul.git.webhook.response-timeout`: How long a webhook request waits for the pull it triggers. Defaults to *8s*
   (Optional). See [Response codes](#response-codes)
 
-Since 2.0.0 the server **refuses to start** when a webhook is configured without a secret (a blank value, for instance
-from `${WEBHOOK_SECRET:}`, counts as missing) and `allow-unsigned` is not `true`. Earlier versions silently accepted
-unsigned webhooks.
+The server **refuses to start** when a webhook is configured without a secret (a blank value, for instance from
+`${WEBHOOK_SECRET:}`, counts as missing) and `allow-unsigned` is not `true`.
 
 ### Supported Providers
 
@@ -78,8 +72,7 @@ unsigned webhooks.
 | Bitbucket | `BITBUCKET` | X-Event-Key    | X-Hub-Signature     |
 | Custom    | `CUSTOM`    | User-defined   | User-defined        |
 
-A Bitbucket push can update several branches at once. The server pulls when the tracked branch is one of them (before
-2.0.0 only the first branch of the push was looked at, so a push to `feature` and `main` could be missed).
+A Bitbucket push can update several branches at once. The server pulls when the tracked branch is one of them.
 
 ### Custom Webhook Handler
 
@@ -118,8 +111,8 @@ public class GitLabWebhookPayloadHandler implements WebhookPayloadHandler {
 }
 ```
 
-If a push of your provider can carry several branches, also override `Set<String> extractBranchNames(JsonNode payload)`
-(since 2.0.0). Its default wraps `extractBranchName`, so existing handlers keep working. The server pulls when the
+If a push of your provider can carry several branches, also override `Set<String> extractBranchNames(JsonNode payload)`.
+Its default wraps `extractBranchName`, so a handler that does not override it keeps working. The server pulls when the
 tracked branch is among the returned names.
 
 If `type=CUSTOM` is configured but no handler bean is provided, the webhook endpoint returns **501 Not Implemented**.
@@ -127,8 +120,7 @@ If `type=CUSTOM` is configured but no handler bean is provided, the webhook endp
 ## Cleanup
 
 - `consul.git.clean-up`: Whether to delete the cloned repository on shutdown. Defaults to *true* (Optional). The server
-  stops polling and waits for the pull that is running before it deletes. _Before 2.0.0 the default was *false* and
-  every start cloned into a new temporary directory, so each restart left a full clone (and an empty directory) behind_
+  stops polling and waits for the pull that is running before it deletes.
 
 # Management Endpoints
 
@@ -168,13 +160,11 @@ polling from starting.
 | `/git/webhook`    | 304  | No webhook is configured                                                       |
 | `/git/webhook`    | 501  | No payload handler for the configured webhook type                             |
 
-_Before 2.0.0, `/git/force-pull` and `/git/webhook` answered 200 and 202 even when the pull had failed._
-
 A webhook request waits at most `consul.git.webhook.response-timeout` for its pull, because git providers give up after
 about ten seconds and flag the delivery as failed. A pull that takes longer carries on and the request is answered
 `202`; its outcome is then shown by `GET /git`. Within the delay a failed pull is answered `500`, so that the provider
-can redeliver. Events that are ignored on purpose used to be answered `304`, which providers also show as failed
-deliveries: since 2.0.0 they get `204`.
+can redeliver. Events that are ignored on purpose are answered `204` and not `304`, which providers also show as failed
+deliveries.
 
 # Usage
 

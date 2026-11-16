@@ -18,7 +18,7 @@
   (UTF-8) does not fit in a Consul transaction, and fails the import before anything is written. See
   `consul.kv.max-txn-bytes`.
 
-_Since 1.4.0. Before, a top-level list gave a bare `ClassCastException`, an empty JSON file failed the whole run while
+_Since 2.0.0. Before, a top-level list gave a bare `ClassCastException`, an empty JSON file failed the whole run while
 an empty YAML file was skipped, and two files with the same name apart from the extension silently replaced each other._
 
 # Directories structure

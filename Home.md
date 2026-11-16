@@ -24,15 +24,15 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
 # Global Configurations
 
 - `consul.uri`: Consul URI. (Will be taken over `host` and `port`)
-- `consul.host`: Consul host. Defaults to *localhost* (**Required** if `uri` not set)
-- `consul.port`: Consul port. Defaults to *8500* (**Required** if `uri` not set)
+- `consul.host`: Consul host. Defaults to *localhost*; ignored when `uri` is set (Optional)
+- `consul.port`: Consul port. Defaults to *8500*; ignored when `uri` is set (Optional)
 - `consul.secured`: Set whether Consul is secured. Defaults to *false* (Optional)
 - `consul.acl-token`: ACL token needed to read and write in KV path. When present, will be sent in the
   `X-Consul-Token` header of the requests (Optional)
 - `consul.dc`: Consul datacenter name. When present, will be added to requests using `?dc` query parameter (Optional)
 - `consul.timeout`: Amount of time (in milliseconds) for requests. Defaults to *30000*; `0` disables the timeout
   (Optional). _Before 1.4.0 there was no timeout, so a Consul that stopped answering made the import hang_
-- `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (**Required**)
+- `consul.kv.prefix`: Prefix for the KV path where the configuration is stored. Defaults to *config* (Optional)
 - `consul.kv.version`: Version of the configuration. When present, will be used in the KV path (Optional)
 - `consul.kv.prune`: Whether to delete the keys under the KV path that are not in the imported data. Defaults to
   *true*; set it to *false* when other writers share the same prefix and only the imported keys must be touched
@@ -54,11 +54,10 @@ Concept: give a tool to easily push content in Consul KV to be used as distribut
    reachable, the files are read and parsed, the keys already in Consul are listed, and the resulting `SET` and
    `DELETE` operations are logged. A wrong path, an invalid file or an unreachable Consul makes it fail, so it can be
    used as a validation step in a pipeline. _Before 1.4.0 it returned without checking anything_
-
 4. `--help` (or `-h`) lists every option with its default value, and works without any configuration. _Before 1.4.0
    it ended with a stack trace about a missing bean_
 
-so point 2 & 3 can be used to debug
+Points 2 and 3 can be used to debug.
 
 ### Exit codes
 
